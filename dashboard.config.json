@@ -39,6 +39,17 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Knightbus",
+      "repos": [
+        {
+          "name": "knightbus-automation",
+          "modules": [
+            { "name": "regression-ui", "workflow": "regression-tests.yml", "artifactPrefix": "playwright-report-" }
+          ]
+        }
+      ]
     }
   ]
 }
