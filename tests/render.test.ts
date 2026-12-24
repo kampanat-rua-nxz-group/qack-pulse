@@ -140,7 +140,7 @@ test('drops a run link that is not a GitHub https address', () => {
 
 test('is one self-contained file with no scripts and no outside resources', () => {
   const html = render(dashboard(), 0.8);
-  assert.doesNotMatch(html, /<script|<link|src=|@import|url\(/);
+  assert.doesNotMatch(html, /<script|<link|src=|@import|url\((?!"data:)/);
 });
 
 const runFailedModule = {

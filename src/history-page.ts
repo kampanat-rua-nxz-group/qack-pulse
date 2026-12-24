@@ -21,41 +21,44 @@ export const historyId = (product: number, repo: number, module: number): string
 // A day takes the same teal-to-rose color as the table rows, from its pass rate.
 const historyStyle = (monthCount: number): string => `
 .picker { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.5rem; }
-.picker a { display: inline-flex; align-items: center; min-height: 2.75rem; max-width: 100%; overflow-wrap: anywhere; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border-card); border-radius: var(--radius-pill); background: var(--color-row-module); color: var(--color-text-primary); text-decoration: none; }
-.picker a:hover { border-color: var(--color-brand-border); }
+.picker a { display: inline-flex; align-items: center; min-height: 2.75rem; max-width: 100%; overflow-wrap: anywhere; padding: 0.5rem 1rem; border-radius: 1.375rem; background: var(--surface); color: var(--color-text-primary); font-size: 0.875rem; font-weight: 600; text-decoration: none; transition: border-radius var(--spring-fast), background-color var(--fade-fast); }
+.picker a:hover { background: var(--surface-3); }
+.picker a:active { border-radius: var(--radius-sm); }
 .job { display: none; }
+/* Room for the sticky bar when a link jumps here. */
+.job { scroll-margin-top: 6rem; }
 .job:target { display: block; }
 main:not(:has(.job:target)) .job:first-of-type { display: block; }
 .job h2 { margin: 0 0 1rem; overflow-wrap: anywhere; color: var(--color-text-heading); font-size: 1.25rem; font-weight: 600; }
+header h1 { padding-left: 0.75rem; }
 .generated a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .mon { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.month-choice { display: inline-flex; align-items: center; min-height: 2.75rem; margin: 0 0.5rem 0.75rem 0; padding: 0.4rem 0.75rem; border: 1px solid var(--color-border-card); border-radius: var(--radius-pill); cursor: pointer; }
-.mon:checked + .month-choice { border-color: var(--color-brand-primary); background: var(--color-row-product); }
-.mon:focus-visible + .month-choice { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
+.month-choice { display: inline-flex; align-items: center; min-height: 2.75rem; margin: 0 0.5rem 0.75rem 0; padding: 0.4rem 1rem; border-radius: 1.375rem; background: var(--surface); font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: border-radius var(--spring-fast), background-color var(--fade-fast), color var(--fade-fast); }
+.month-choice:hover { background: var(--surface-3); }
+.mon:checked + .month-choice { background: var(--accent); color: var(--on-accent); }
+.mon:focus-visible + .month-choice { outline: 2px solid var(--focus); outline-offset: 2px; }
 .months { max-width: 48rem; margin: 0 auto; }
-.month { display: none; min-width: 0; padding: 1rem; border: 1px solid var(--color-border-card); border-radius: var(--radius-card); background: var(--color-row-repo); }
+.month { display: none; min-width: 0; padding: 1.25rem; border-radius: var(--radius-card); background: var(--surface); }
 ${Array.from({ length: monthCount }, (_, k) => `.mon-${k}:checked ~ .months .month-${k} { display: block; }`).join('\n')}
 .month-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0 0 0.75rem; }
-.month h3 { margin: 0; color: var(--color-text-heading); font-size: 0.875rem; font-weight: 700; }
-.nav:hover { border-color: var(--color-brand-border); }
-.nav.off { color: var(--color-text-muted); cursor: default; opacity: 0.4; }
-.nav.off:hover { border-color: var(--color-border-card); }
+.month h3 { margin: 0; color: var(--color-text-heading); font-size: 1.125rem; font-weight: 600; }
 .calendar-scroll { overflow-x: auto; }
 .calendar-hint { display: none; margin: 0 0 0.5rem; color: var(--color-text-muted); }
 .cal { display: grid; grid-template-columns: repeat(7, minmax(2.75rem, 1fr)); gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
-.dow { color: var(--color-text-muted); font-size: 0.75rem; text-align: center; }
+.dow { color: var(--color-text-muted); font-size: 0.8125rem; text-align: center; }
 .day {
   --tealShare: clamp(0, (var(--pass, 0) - var(--rose-at)) / (1 - var(--rose-at)), 1);
   --health: color-mix(in oklch, var(--color-brand-primary) calc(var(--tealShare) * 100%), var(--color-form-error));
-  aspect-ratio: 1; min-width: 0; border-radius: 0.375rem; background: var(--color-row-module);
+  aspect-ratio: 1; min-width: 0; border-radius: var(--radius-md); background: var(--surface-2);
 }
-.day.ran { border: 1px solid color-mix(in oklch, var(--health) 55%, transparent); background: color-mix(in oklch, var(--health) 28%, var(--color-row-module)); }
+.day.ran { background: color-mix(in oklch, var(--health) 34%, var(--surface)); transition: border-radius var(--spring-fast); }
+.day.ran:active { border-radius: var(--radius-lg-plus); }
 .day.ran.no-rate { --health: var(--color-health-none); }
 .day.future { opacity: 0.35; }
 .day > a, .day > .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: inherit; text-decoration: none; }
 .day.none { display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); }
 .day b { font-size: 1rem; font-weight: 600; }
-.day span { font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.day span { font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 .run-details { margin-top: 1rem; color: var(--color-text-muted); }
 .run-details summary { padding: 0.75rem 0; cursor: pointer; }
 @media (max-width: 25rem) { .calendar-hint { display: block; } }

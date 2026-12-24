@@ -206,5 +206,5 @@ test('escapes names that come from the config', () => {
 });
 
 test('is one self-contained file with no scripts and no outside resources', () => {
-  assert.doesNotMatch(page(), /<script|<link|src=|@import|url\(/);
+  assert.doesNotMatch(page(), /<script|<link|src=|@import|url\((?!"data:)/);
 });
