@@ -2,6 +2,7 @@ import { createCipheriv, pbkdf2Sync, randomBytes } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { LOGO } from './icons.ts';
+import { KAEW } from './kaew.ts';
 
 export const MIN_PASSCODE_LENGTH = 16;
 const DEFAULT_ITERATIONS = 600_000;
@@ -61,76 +62,53 @@ try {
   if (passcode !== null) void unlock(passcode);
 } catch {}`;
 
-// Layout follows the Lockbox sign-in card. Token values are copied from src/style.ts (QACK DESIGN note).
-const PAGE_STYLE = `
-:root {
-  --color-brand-primary: #2dd4bf;
-  --color-brand-secondary: #5eead4;
-  --color-brand-border: rgb(45 212 191 / 30%);
-  --color-focus-ring: rgb(45 212 191 / 50%);
-  --color-canvas: #09101a;
-  --color-canvas-gradient-end: #151b2c;
-  --color-row-module: #0d1626;
-  --color-surface-card-top: rgb(18 29 46 / 82%);
-  --color-guide: rgb(255 255 255 / 9%);
-  --color-text-primary: #f8fafc;
-  --color-text-heading: #ffffff;
-  --color-text-muted: #a1a1aa;
-  --color-border-subtle: rgb(255 255 255 / 5%);
-  --color-border-card: rgb(39 39 42 / 90%);
-  --color-form-error: #f43f5e;
-  --color-error: #f87171;
-  --radius-card: 0.75rem;
-  color-scheme: dark;
-}
+// Layout follows the Lockbox sign-in card.
+const PAGE_STYLE = `${KAEW}
+:root { --color-brand-primary: #2dd4bf; }
 * { box-sizing: border-box; }
 body {
   display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem;
-  background: linear-gradient(to bottom, var(--color-canvas), var(--color-canvas-gradient-end)) fixed;
-  color: var(--color-text-primary);
-  font: 400 0.875rem/1.25rem ui-sans-serif, system-ui, sans-serif;
+  background: var(--ground); color: var(--ink);
+  font: 400 0.9375rem/1.5rem var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-.card {
-  width: min(100%, 23.75rem); padding: 2.5rem 2.25rem 2.25rem;
-  border: 1px solid var(--color-border-card); border-radius: var(--radius-card);
-  background: var(--color-row-module);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 24px 48px -24px rgb(0 0 0 / 55%);
-}
-.brand { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
-.logo {
-  flex-shrink: 0;
-  border-radius: 0.6875rem;
-  box-shadow: 0 0 20px -3px rgb(45 212 191 / 28%), 0 2px 6px rgb(0 0 0 / 40%);
-}
-.name { color: var(--color-text-heading); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.75rem; }
-.name .accent {
-  background: linear-gradient(135deg, var(--color-brand-secondary) 0%, var(--color-brand-primary) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.tagline { color: var(--color-text-muted); font-size: 0.6875rem; font-weight: 500; }
-h1 { margin: 0 0 0.25rem; color: var(--color-text-heading); font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; }
-.lede { margin: 0 0 1.75rem; color: var(--color-text-muted); font-size: 0.8125rem; }
-label { display: block; margin-bottom: 0.375rem; color: var(--color-text-muted); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.card { width: min(100%, 25rem); padding: 2.25rem 2rem 2rem; border-radius: var(--radius-xl); background: var(--surface); }
+.brand { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; }
+.logo { flex-shrink: 0; }
+.name { font-size: 1.25rem; font-weight: 700; line-height: 1.75rem; }
+.name .accent { color: var(--color-brand-primary); }
+.tagline { color: var(--ink-muted); font-size: 0.8125rem; line-height: 1.25rem; }
+h1 { margin: 0; font-size: 1.5rem; line-height: 2.125rem; font-weight: 600; letter-spacing: -0.01em; }
+.lede { margin: 0 0 1.5rem; color: var(--ink-muted); }
+label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
 input {
-  width: 100%; padding: 0.625rem 0.75rem; border: 1px solid var(--color-border-card); border-radius: 0.5rem;
-  background: var(--color-canvas); color: var(--color-text-primary); font: inherit; font-size: 0.875rem; outline: none;
-  transition: border-color 150ms, box-shadow 150ms;
+  width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 0; border-radius: var(--radius-md);
+  background: var(--ground); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font: inherit; outline: none;
+  transition: box-shadow var(--fade-fast), border-radius var(--spring-fast);
 }
-input:focus { border-color: var(--color-brand-primary); box-shadow: 0 0 0 3px var(--color-focus-ring); }
-input[aria-invalid="true"] { border-color: var(--color-form-error); }
+input::placeholder { color: var(--ink-muted); opacity: 1; }
+input:focus { border-radius: var(--radius-lg); box-shadow: inset 0 0 0 2px var(--focus); }
+input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--fail); }
 button {
-  width: 100%; margin-top: 1.25rem; padding: 0.6875rem 1rem; border: 0; border-radius: 0.5rem;
-  background: var(--color-brand-primary); color: var(--color-canvas); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
-  transition: background 150ms, opacity 150ms;
+  width: 100%; min-height: 3rem; margin-top: 1.25rem; padding: 0 1rem; border: 0; border-radius: 1.5rem;
+  background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer;
+  transition: border-radius var(--spring-fast), background-color var(--fade-fast);
 }
-button:hover { background: var(--color-brand-secondary); }
-button:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+button:hover { background: var(--accent-hover); }
+button:active { border-radius: var(--radius-sm); }
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
-#message { min-height: 1.125rem; margin: 0.5rem 0 0; color: var(--color-text-muted); font-size: 0.75rem; line-height: 1.125rem; }
-#message.error { color: var(--color-error); }
-.foot { margin: 1.5rem 0 0; color: var(--color-text-muted); font-size: 0.6875rem; text-align: center; }`;
+#message { min-height: 1.25rem; margin: 0.5rem 0 0; color: var(--ink-muted); font-size: 0.8125rem; line-height: 1.25rem; }
+#message.error { color: var(--fail); }
+.foot { margin: 1rem 0 0; color: var(--ink-muted); font-size: 0.8125rem; text-align: center; }
+html { background: var(--ground); }
+body { background:
+  radial-gradient(56vmax 44vmax at 0% -4%, #14584a, transparent 72%),
+  radial-gradient(58vmax 52vmax at 104% 12%, #22368a, transparent 70%),
+  radial-gradient(56vmax 42vmax at 50% 112%, #5a2a16, transparent 72%), var(--ground); }
+.card { background: color-mix(in srgb, var(--glass) 60%, transparent); box-shadow: inset 0 1px 1px rgba(255,255,255,0.3), inset 0 -1px 1px rgba(255,255,255,0.12), 0 0 0 0.5px rgba(0,0,0,0.85), 0 24px 60px -20px rgba(0,0,0,0.7); }
+input { background: rgba(6,14,12,0.45); }
+button { box-shadow: inset 0 1px 1px rgba(255,255,255,0.7), 0 8px 20px -8px color-mix(in srgb, var(--accent) 60%, transparent); }`;
 
 // Returns a page that holds the encrypted HTML and asks for the passcode before showing it.
 export function lockPage(html: string, passcode: string, iterations: number = DEFAULT_ITERATIONS): string {

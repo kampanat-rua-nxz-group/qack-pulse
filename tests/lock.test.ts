@@ -138,12 +138,12 @@ test('page has a password form and asks search engines to skip it', () => {
   assert.match(page, /noindex/);
 });
 
-test('page is a login card styled with the QACK design tokens', () => {
+test('page is a login card styled with the Kaew design tokens', () => {
   const page = lockPage(HTML, PASSCODE, FAST);
   assert.match(page, /<h1>Sign in<\/h1>/);
   assert.match(page, /<label for="passcode">Passcode<\/label>/);
   assert.match(page, /--color-brand-primary: #2dd4bf/);
-  assert.match(page, /--color-canvas: #09101a/);
+  assert.match(page, /--ground: #0B1210/);
   assert.match(page, /class="card"/);
   assert.match(page, /id="message" role="status"/);
 });
@@ -152,8 +152,7 @@ test('page brand matches the dashboard logo and wordmark', () => {
   const page = lockPage(HTML, PASSCODE, FAST);
   assert.ok(page.includes(LOGO));
   assert.match(page, /QACK <span class="accent">PULSE<\/span>/);
-  assert.match(page, /--color-surface-card-top: /);
-  assert.match(page, /--color-guide: /);
+  for (const [, name] of LOGO.matchAll(/var\((--[\w-]+)\)/g)) assert.ok(page.includes(`${name}: `), `${name} is not defined on the page`);
 });
 
 test('the browser decrypt function restores the original page', async () => {
