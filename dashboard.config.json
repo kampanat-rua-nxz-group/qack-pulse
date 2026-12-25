@@ -50,6 +50,17 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Oceanxz",
+      "repos": [
+        {
+          "name": "oceanxz-automation",
+          "modules": [
+            { "name": "regression-ui", "workflow": "regression-tests.yml", "artifactPrefix": "playwright-report-" }
+          ]
+        }
+      ]
     }
   ]
 }
