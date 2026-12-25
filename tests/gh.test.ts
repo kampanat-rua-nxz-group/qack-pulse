@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { checkGh, createGh } from '../src/gh.ts';
-import type { Exec } from '../src/gh.ts';
-import { REPO, fixtureText } from './helpers.ts';
+import { checkGh, createGh, runToFile } from '../src/gh.ts';
+import type { Download, Exec } from '../src/gh.ts';
+import { ARTIFACT, REPO, fixture, fixtureText } from './helpers.ts';
+import { makeZip } from './zip.ts';
 
 // Records every call and answers with the given handler.
 const recorder = (handler: (args: string[]) => Promise<string> | string) => {
@@ -17,13 +19,25 @@ const recorder = (handler: (args: string[]) => Promise<string> | string) => {
   return { calls, exec };
 };
 
-const dirFrom = (args: string[]): string => args[args.indexOf('--dir') + 1];
+const REPORT = 'test-results/test-results.json';
 
-const writeReport = async (args: string[], content: string): Promise<string> => {
-  await mkdir(join(dirFrom(args), 'test-results'), { recursive: true });
-  await writeFile(join(dirFrom(args), 'test-results', 'test-results.json'), content);
-  return '';
+// Answers the artifact lookup, and fails a full extraction the way gh does when two names clash.
+const lookup = (args: string[]): string => {
+  if (args[0] === 'run') throw new Error('error extracting zip archive: file exists');
+  return fixtureText('artifacts.json');
 };
+
+const downloader = (content: Buffer) => {
+  const calls: { args: string[]; path: string }[] = [];
+  const download: Download = async (args, path) => {
+    calls.push({ args, path });
+    await writeFile(path, content);
+  };
+  return { calls, download };
+};
+
+const statsFrom = (content: Buffer): Promise<unknown> =>
+  createGh('main', recorder(lookup).exec, downloader(content).download).downloadStats(REPO, 102, ARTIFACT.name);
 
 test('listRuns asks gh for the branch runs of one workflow and maps the fields', async () => {
   const { calls, exec } = recorder(() => fixtureText('runs.json'));
@@ -56,29 +70,63 @@ test('listArtifacts reads the run artifacts and maps the fields', async () => {
   ]);
 });
 
-test('downloadStats returns the stats block and deletes the temporary folder', async () => {
-  const { calls, exec } = recorder((args) => writeReport(args, fixtureText('test-results.json')));
-  const stats = await createGh('main', exec).downloadStats(REPO, 102, 'report-merchant-102-418-1');
-  assert.deepEqual(calls[0].slice(0, 7), ['run', 'download', '102', '--repo', REPO, '--name', 'report-merchant-102-418-1']);
-  assert.deepEqual(stats, JSON.parse(fixtureText('test-results.json')).stats);
-  assert.equal(existsSync(dirFrom(calls[0])), false);
+test('downloadStats finds the artifact by name, reads its stats block, and deletes the temporary folder', async () => {
+  const { calls, exec } = recorder(lookup);
+  const zip = downloader(makeZip([[REPORT, fixtureText('test-results.json')]]));
+  const stats = await createGh('main', exec, zip.download).downloadStats(REPO, 102, ARTIFACT.name);
+  assert.deepEqual(calls, [['api', `repos/${REPO}/actions/runs/102/artifacts?per_page=100&name=${ARTIFACT.name}`]]);
+  assert.deepEqual(zip.calls[0].args, ['api', `repos/${REPO}/actions/artifacts/9001/zip`]);
+  assert.deepEqual(stats, fixture('test-results.json').stats);
+  assert.equal(existsSync(dirname(zip.calls[0].path)), false);
+});
+
+test('downloadStats reads the report when other files differ only by letter case', async () => {
+  const stats = await statsFrom(
+    makeZip([
+      ['test-results/evidence/address-LOCA/01.txt', 'a'],
+      ['test-results/evidence/address-loca/01.txt', 'b'],
+      [REPORT, fixtureText('test-results.json')],
+    ]),
+  );
+  assert.deepEqual(stats, fixture('test-results.json').stats);
 });
 
 test('downloadStats returns null when the report is absent, unreadable, or has no stats', async () => {
-  const absent = recorder(() => '');
-  assert.equal(await createGh('main', absent.exec).downloadStats(REPO, 102, 'a'), null);
-  const broken = recorder((args) => writeReport(args, '{ not json'));
-  assert.equal(await createGh('main', broken.exec).downloadStats(REPO, 102, 'a'), null);
-  const noStats = recorder((args) => writeReport(args, '{"suites":[]}'));
-  assert.equal(await createGh('main', noStats.exec).downloadStats(REPO, 102, 'a'), null);
+  assert.equal(await statsFrom(makeZip([['other.txt', '']])), null);
+  assert.equal(await statsFrom(makeZip([[REPORT, '{ not json']])), null);
+  assert.equal(await statsFrom(makeZip([[REPORT, '{"suites":[]}']])), null);
+});
+
+test('downloadStats fails when the zip is damaged', async () => {
+  await assert.rejects(statsFrom(Buffer.from('not a zip')), /Could not read report-merchant-102-418-1/);
+});
+
+test('downloadStats fails when the run has no artifact with that name', async () => {
+  const gh = createGh('main', recorder(lookup).exec, downloader(Buffer.alloc(0)).download);
+  await assert.rejects(gh.downloadStats(REPO, 102, 'missing'), /Artifact not found: missing/);
 });
 
 test('downloadStats fails when the download fails and still deletes the temporary folder', async () => {
-  const { calls, exec } = recorder(() => {
+  let folder = '';
+  const download: Download = async (_args, path) => {
+    folder = dirname(path);
     throw new Error('HTTP 502');
-  });
-  await assert.rejects(createGh('main', exec).downloadStats(REPO, 102, 'a'), /HTTP 502/);
-  assert.equal(existsSync(dirFrom(calls[0])), false);
+  };
+  await assert.rejects(createGh('main', recorder(lookup).exec, download).downloadStats(REPO, 102, ARTIFACT.name), /HTTP 502/);
+  assert.notEqual(folder, '');
+  assert.equal(existsSync(folder), false);
+});
+
+test('runToFile writes the raw output bytes to the file', async () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'qack-pulse-test-')), 'out.bin');
+  await runToFile(process.execPath, ['-e', 'process.stdout.write(Buffer.from([0, 255, 128, 10]))'], path);
+  assert.deepEqual([...readFileSync(path)], [0, 255, 128, 10]);
+});
+
+test('runToFile fails with the message from stderr, or when the command is missing', async () => {
+  const path = join(mkdtempSync(join(tmpdir(), 'qack-pulse-test-')), 'out.bin');
+  await assert.rejects(runToFile(process.execPath, ['-e', 'process.stderr.write("HTTP 404"); process.exitCode = 1'], path), /HTTP 404/);
+  await assert.rejects(runToFile('qack-no-such-command', [], path), /ENOENT/);
 });
 
 test('checkGh passes when gh is installed and logged in', async () => {
