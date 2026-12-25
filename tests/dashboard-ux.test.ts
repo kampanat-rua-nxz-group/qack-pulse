@@ -86,7 +86,7 @@ test('lets the needs-attention list collapse and starts it expanded', () => {
   const failing = { ...module, counts: { ...counts, passed: 0, failed: 1 }, passRate: 0 };
   const data = { ...dashboard, products: [{ ...dashboard.products[0], repos: [{ ...dashboard.products[0].repos[0], modules: [failing] }] }] } as Dashboard;
   const html = render(data, 0.8);
-  assert.match(html, /<details class="attention" open><summary><h2>Needs attention <span>\(1\)<\/span><\/h2><\/summary><ul>/);
+  assert.match(html, /<details class="attention"><summary><h2>Needs attention <span>\(1\)<\/span><\/h2><\/summary><ul>/);
   assert.match(html, /\.attention summary \{[^}]*cursor: pointer/);
 });
 

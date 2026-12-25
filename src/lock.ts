@@ -3,6 +3,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { LOGO } from './icons.ts';
 import { KAEW } from './kaew.ts';
+import { BACKDROP } from './liquid.ts';
+import { PAGE_THEME_SCRIPT } from './page-theme.ts';
 
 export const MIN_PASSCODE_LENGTH = 16;
 const DEFAULT_ITERATIONS = 600_000;
@@ -64,7 +66,7 @@ try {
 
 // Layout follows the Lockbox sign-in card.
 const PAGE_STYLE = `${KAEW}
-:root { --color-brand-primary: #2dd4bf; }
+:root { --color-brand-primary: var(--health-high); }
 * { box-sizing: border-box; }
 body {
   display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem;
@@ -101,13 +103,8 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 #message { min-height: 1.25rem; margin: 0.5rem 0 0; color: var(--ink-muted); font-size: 0.8125rem; line-height: 1.25rem; }
 #message.error { color: var(--fail); }
 .foot { margin: 1rem 0 0; color: var(--ink-muted); font-size: 0.8125rem; text-align: center; }
-html { background: var(--ground); }
-body { background:
-  radial-gradient(56vmax 44vmax at 0% -4%, #14584a, transparent 72%),
-  radial-gradient(58vmax 52vmax at 104% 12%, #22368a, transparent 70%),
-  radial-gradient(56vmax 42vmax at 50% 112%, #5a2a16, transparent 72%), var(--ground); }
-.card { background: color-mix(in srgb, var(--glass) 60%, transparent); box-shadow: inset 0 1px 1px rgba(255,255,255,0.3), inset 0 -1px 1px rgba(255,255,255,0.12), 0 0 0 0.5px rgba(0,0,0,0.85), 0 24px 60px -20px rgba(0,0,0,0.7); }
-input { background: rgba(6,14,12,0.45); }
+${BACKDROP}.card { background: color-mix(in srgb, var(--glass) 60%, transparent); box-shadow: inset 0 1px 1px var(--glass-rim), 0 0 0 0.5px var(--rim-dark), 0 24px 60px -24px rgba(6,14,12,0.5); }
+input { background: color-mix(in srgb, var(--ground) 60%, transparent); }
 button { box-shadow: inset 0 1px 1px rgba(255,255,255,0.7), 0 8px 20px -8px color-mix(in srgb, var(--accent) 60%, transparent); }`;
 
 // Returns a page that holds the encrypted HTML and asks for the passcode before showing it.
@@ -128,6 +125,7 @@ export function lockPage(html: string, passcode: string, iterations: number = DE
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>qack-pulse</title>
+${PAGE_THEME_SCRIPT}
 <style>${PAGE_STYLE}</style>
 </head>
 <body>

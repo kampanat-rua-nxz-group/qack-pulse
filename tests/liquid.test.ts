@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LIQUID } from '../src/liquid.ts';
+import { BACKDROP, LIQUID } from '../src/liquid.ts';
 import { STYLE } from '../src/style.ts';
 
 test('comes last, so it restyles the base rules', () => {
@@ -8,9 +8,9 @@ test('comes last, so it restyles the base rules', () => {
 });
 
 test('turns glass solid for people who ask for less transparency or more contrast', () => {
-  const block = LIQUID.split('@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)')[1] ?? '';
+  const block = LIQUID.slice(BACKDROP.length).split('@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)')[1] ?? '';
   assert.match(block, /header::before[^}]*background: var\(--surface\); [^}]*backdrop-filter: none;/);
-  assert.match(block, /body::after \{ display: none; \}/);
+  assert.match(BACKDROP, /prefers-contrast: more\) \{ body::before \{ background: var\(--ground\); \} \}/);
 });
 
 test('keeps the sticky name column solid on narrow screens, where cells scroll under it', () => {
