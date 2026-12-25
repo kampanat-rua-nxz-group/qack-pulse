@@ -142,7 +142,7 @@ test('page is a login card styled with the Kaew design tokens', () => {
   const page = lockPage(HTML, PASSCODE, FAST);
   assert.match(page, /<h1>Sign in<\/h1>/);
   assert.match(page, /<label for="passcode">Passcode<\/label>/);
-  assert.match(page, /--color-brand-primary: #2dd4bf/);
+  assert.match(page, /--health-high: #2dd4bf/);
   assert.match(page, /--ground: #0B1210/);
   assert.match(page, /class="card"/);
   assert.match(page, /id="message" role="status"/);

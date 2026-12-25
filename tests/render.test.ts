@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { PAGE_THEME_SCRIPT } from '../src/page-theme.ts';
 import { escapeHtml, render } from '../src/render.ts';
 import type { Dashboard } from '../src/rollup.ts';
 import type { DashboardTrend, Trend } from '../src/trend.ts';
@@ -71,8 +72,8 @@ test('prints the pass rate beside the health color', () => {
 
 test('mixes the health color from teal at 100 percent to rose at roseAtPassRate', () => {
   const html = render(dashboard(), 0.8);
-  assert.match(html, /--color-brand-primary: #2dd4bf;/);
-  assert.match(html, /--color-form-error: #f43f5e;/);
+  assert.match(html, /--color-brand-primary: var\(--health-high\);/);
+  assert.match(html, /--color-form-error: var\(--health-low\);/);
   assert.match(html, /--tealShare: clamp\(0, \(var\(--pass\) - var\(--rose-at\)\) \/ \(1 - var\(--rose-at\)\), 1\);/);
   assert.match(html, /--health: color-mix\(in oklch, var\(--color-brand-primary\) calc\(var\(--tealShare\) \* 100%\), var\(--color-form-error\)\);/);
   assert.match(html, /<table style="--rose-at:0\.8">/);
@@ -83,7 +84,7 @@ test('mixes the health color from teal at 100 percent to rose at roseAtPassRate'
 
 test('uses grey and no rate when every test is skipped', () => {
   const html = render(dashboard({ ...okModule, passRate: null, unhealthyRate: null }), 0.8);
-  assert.match(html, /--color-health-none: #918a8f;/);
+  assert.match(html, /--color-health-none: var\(--health-none\);/);
   assert.match(html, /tr\.no-rate \{ --health: var\(--color-health-none\); \}/);
   assert.match(html, /<tr id="module-r0-0" class="module no-rate"><th scope="row" class="name">merchant-api<\/th><td class="health"><span class="swatch"><\/span>\u2014<\/td>/);
 });
@@ -138,9 +139,10 @@ test('drops a run link that is not a GitHub https address', () => {
   assert.doesNotMatch(html, /<a /);
 });
 
-test('is one self-contained file with no scripts and no outside resources', () => {
+test('is one self-contained file with only the theme script and no outside resources', () => {
   const html = render(dashboard(), 0.8);
-  assert.doesNotMatch(html, /<script|<link|src=|@import|url\((?!"data:)/);
+  assert.equal(html.split(PAGE_THEME_SCRIPT).length, 2);
+  assert.doesNotMatch(html.replace(PAGE_THEME_SCRIPT, ''), /<script|<link|src=|@import|url\((?!"data:)/);
 });
 
 const runFailedModule = {

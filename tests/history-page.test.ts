@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { PAGE_THEME_SCRIPT } from '../src/page-theme.ts';
 import { renderHistory } from '../src/history-page.ts';
 import type { HistoryLine } from '../src/history.ts';
 import type { Dashboard } from '../src/rollup.ts';
@@ -205,6 +206,7 @@ test('escapes names that come from the config', () => {
   assert.match(html, /&lt;b&gt; \/ lockbox-api-automation/);
 });
 
-test('is one self-contained file with no scripts and no outside resources', () => {
-  assert.doesNotMatch(page(), /<script|<link|src=|@import|url\((?!"data:)/);
+test('is one self-contained file with only the theme script and no outside resources', () => {
+  assert.equal(page().split(PAGE_THEME_SCRIPT).length, 2);
+  assert.doesNotMatch(page().replace(PAGE_THEME_SCRIPT, ''), /<script|<link|src=|@import|url\((?!"data:)/);
 });

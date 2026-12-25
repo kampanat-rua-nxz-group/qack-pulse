@@ -31,7 +31,8 @@ Read this first. The design spec and the implementation plan live in the Obsidia
 │   ├── trend.ts            turn history.jsonl into 14-day pass rate series and a delta
 │   ├── spark.ts            draw a series as an inline SVG sparkline
 │   ├── kaew.ts             Kaew design tokens, glass, and the embedded font
-│   ├── liquid.ts           Liquid Glass layer: backdrop light, glass bars, translucent cards
+│   ├── liquid.ts           Liquid Glass layer: dotted backdrop, glass bars, quiet cards
+│   ├── page-theme.ts       Auto, Light, Dark picker and the only script on the pages
 │   ├── style.ts            page styles, built on the Kaew tokens
 │   ├── render.ts           turn the rolled-up data into HTML
 │   ├── history-page.ts     build out/history.html, a month calendar per workflow job
@@ -62,6 +63,7 @@ Coverage:  npm run coverage
 - Only `src/gh.ts` calls `gh`. Every other file gets a `Gh` object passed in, so tests use a fake.
 - Node strips types without checking them. Use only erasable TypeScript: no enums, no parameter properties, no namespaces. Import with the `.ts` extension and use `import type` for types.
 - The page and the JSON file hold counts, names, dates, and run links only. Never write test names, request data, or response data.
+- The dashboard and history pages carry one script, `PAGE_THEME_SCRIPT`, which sets the theme. Do not add others, and never put data in it.
 - Escape every value from the config or GitHub before it goes into HTML.
 - Return new objects. Do not change arguments in place.
 - No `console.log`. The CLI writes through its `stdout` and `stderr` functions.

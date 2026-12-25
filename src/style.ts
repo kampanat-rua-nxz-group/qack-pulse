@@ -1,13 +1,14 @@
 import { GLASS, KAEW } from './kaew.ts';
 import { LIQUID } from './liquid.ts';
+import { PAGE_THEME_STYLE } from './page-theme.ts';
 
 // Names the rules below use, mapped to Kaew. Teal to rose is the health scale and nothing else:
 // links and controls use the Kaew accent, so a teal mark always means a pass rate.
 export const STYLE = `${KAEW}
 :root {
-  --color-brand-primary: #2dd4bf;
-  --color-form-error: #f43f5e;
-  --color-health-none: #918a8f;
+  --color-brand-primary: var(--health-high);
+  --color-form-error: var(--health-low);
+  --color-health-none: var(--health-none);
   --color-health-track: var(--track);
   --color-focus-ring: var(--focus);
   --color-text-primary: var(--ink);
@@ -192,4 +193,4 @@ a:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2p
 @media (prefers-reduced-motion: reduce) {
   .swatch::after { animation: none; }
 }
-${LIQUID}`;
+${PAGE_THEME_STYLE}${LIQUID}`;

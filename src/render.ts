@@ -2,6 +2,7 @@ import type { NoDataReason, RunFailedDetail } from './collect.ts';
 import type { Dashboard, ModuleRow, Summary } from './rollup.ts';
 import { historyId } from './history-page.ts';
 import { ICONS, LOGO } from './icons.ts';
+import { PAGE_THEME_MENU, PAGE_THEME_SCRIPT } from './page-theme.ts';
 import type { Counts } from './stats.ts';
 import { STYLE } from './style.ts';
 import { tip } from './tip.ts';
@@ -123,7 +124,7 @@ const attention = (dashboard: Dashboard, trend: DashboardTrend | null): string =
     const links = [runLink(mod.runUrl, mod.name), trend === null ? '' : `<a href="history.html#${historyId(p, r, m)}" aria-label="History for ${escapeHtml(mod.name)}">history</a>`].filter(Boolean).join(' ');
     return [`<li><span><strong>${path}</strong> <span class="attention-reason">${reasons.join(' · ')}</span></span><span class="attention-links">${links}</span></li>`];
   })));
-  return items.length ? `<details class="attention" open><summary><h2>Needs attention <span>(${items.length})</span></h2></summary><ul>${items.join('')}</ul></details>` : '';
+  return items.length ? `<details class="attention"><summary><h2>Needs attention <span>(${items.length})</span></h2></summary><ul>${items.join('')}</ul></details>` : '';
 };
 
 const nextStep = (rowId: string, name: string, text: string): string => tip(`tip-${rowId}`, `Next step for ${name}`, text);
@@ -194,6 +195,7 @@ export function render(dashboard: Dashboard, roseAtPassRate: number, trend: Dash
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>qack-pulse</title>
+${PAGE_THEME_SCRIPT}
 <style>${STYLE}${foldRules(dashboard.products, firstRepo)}</style>
 </head>
 <body>
@@ -205,7 +207,10 @@ ${LOGO}
 <h1>QACK <span class="accent">PULSE</span></h1>
 </div>
 </div>
+<div class="bar-end">
 <p class="generated tip-host tip-end">Generated ${formatDate(dashboard.generatedAt)} UTC+7${tip('tip-generated', 'About generation time', 'Ages and stale status are as of generation.')}</p>
+${PAGE_THEME_MENU}
+</div>
 </header>
 ${counters(dashboard.products)}
 ${attention(dashboard, trend)}

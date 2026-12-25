@@ -1,6 +1,6 @@
 ---
 name: qack-pulse
-description: A dark dashboard for scanning test automation health, built on Kaew.
+description: A light and dark dashboard for scanning test automation health, built on Kaew.
 colors:
   health-high: "#2dd4bf"
   health-low: "#f43f5e"
@@ -55,12 +55,12 @@ spacing:
 
 **Creative North Star: "The Health Console"**
 
-A dark operational dashboard makes test health easy to scan across a hierarchy. It uses the Kaew design system: the bar that floats is glass, and everything that holds results is a quiet translucent surface.
+An operational dashboard makes test health easy to scan across a hierarchy. It uses the Kaew design system: the bar that floats is glass, and everything that holds results is a quiet, nearly solid surface.
 
 **Key Characteristics:**
 - Dense, structured tables with visible product, repository, and module levels.
 - Semantic health colors accompanied by numbers or labels.
-- Translucent dark surfaces with large corners over soft colored light. Only the top bar floats.
+- Quiet surfaces with large corners over a fine dot grid and soft light, in a light and a dark theme. Only the top bar floats.
 
 ## Colors
 
@@ -71,6 +71,8 @@ Tokens live in `src/kaew.ts`. `src/style.ts` maps them to the names its rules us
 **The Accent Rule.** Periwinkle `accent` means a person can press it or has selected it: links, switches, the chosen month, focus rings.
 
 Status counters use `passed`, `fail`, `flaky`, and `skip` on their matching `-soft` fills. A zero counter becomes quiet and drops its icon. Kaew's `pass` color is named `passed` here because `--pass` holds each row's pass rate.
+
+**The Theme Rule.** Every color has a light and a dark value, set by `data-theme` on `<html>`. Auto follows the system; the picker in the top bar overrides it. The front matter lists the dark values.
 
 ## Typography
 
@@ -84,11 +86,11 @@ Center content in a container capped at 80rem. The top bar sticks 1rem from the 
 
 The page has three layers, all in `src/liquid.ts`:
 
-1. **Backdrop.** Soft green, blue, and ember light, with the logo's pulse line behind the content.
-2. **Content.** Counters, cards, and the table are translucent fills with a bright rim. They have no blur of their own, so a tooltip inside them can still blur the page.
+1. **Backdrop.** A fine, faint dot grid over soft green, blue, and ember light. Nothing else is drawn on it.
+2. **Content.** Counters, cards, and the table are nearly solid fills with a bright rim, so the dots stay out of the text. They have no blur of their own, so a tooltip inside them can still blur the page.
 3. **Glass.** The top bar, tooltips, and the job and month choices blur what is behind them.
 
-Hierarchy in the table comes from lighter fills, indentation, and fine guides. The pages have no scripts, so the glass does not bend light. Keep text at 4.5:1 against the brightest part of the backdrop. Reduced transparency and increased contrast settings make every surface solid.
+Hierarchy in the table comes from lighter fills, indentation, and fine guides. The glass does not bend light. Keep text at 4.5:1 against the brightest part of the backdrop. Reduced transparency and increased contrast settings make every surface solid.
 
 ## Shapes
 

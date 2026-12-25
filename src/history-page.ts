@@ -1,5 +1,6 @@
 import { rates } from './health.ts';
 import type { HistoryLine } from './history.ts';
+import { PAGE_THEME_MENU, PAGE_THEME_SCRIPT } from './page-theme.ts';
 import { escapeHtml, safeUrl } from './render.ts';
 import type { Dashboard } from './rollup.ts';
 import { STYLE } from './style.ts';
@@ -136,6 +137,7 @@ export function renderHistory(dashboard: Dashboard, history: HistoryLine[], now:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>qack-pulse history</title>
+${PAGE_THEME_SCRIPT}
 <style>${STYLE}${historyStyle(count)}</style>
 </head>
 <body>
@@ -144,7 +146,10 @@ export function renderHistory(dashboard: Dashboard, history: HistoryLine[], now:
 <div>
 <h1 class="tip-host">History${tip('tip-legend', 'About the calendar', `Each day shows the newest run that started on it, in UTC. The color fades from teal at 100% to rose at ${Number((roseAtPassRate * 100).toFixed(1))}% pass rate. Grey is a run where every test was skipped. An empty day had no run. Click a day to open its run.`)}</h1>
 </div>
+<div class="bar-end">
 <p class="generated"><a href="dashboard.html">Back to dashboard</a></p>
+${PAGE_THEME_MENU}
+</div>
 </header>
 <nav class="picker" aria-label="Workflow jobs">${picker.join('')}</nav>
 <div class="jobs" style="--rose-at:${roseAtPassRate}">
