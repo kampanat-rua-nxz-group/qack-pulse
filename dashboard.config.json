@@ -50,6 +50,21 @@
           ]
         }
       ]
+    },
+    {
+      "name": "OceanXZ",
+      "repos": [
+        {
+          "name": "oceanxz-automation",
+          "modules": [
+            { "name": "public-api", "workflow": "module-tests.yaml", "artifactPrefix": "playwright-report-public-" },
+            { "name": "market-api", "workflow": "module-tests.yaml", "artifactPrefix": "playwright-report-market-" },
+            { "name": "account-api", "workflow": "module-tests.yaml", "artifactPrefix": "playwright-report-account-" },
+            { "name": "trade-api", "workflow": "module-tests.yaml", "artifactPrefix": "playwright-report-trade-" },
+            { "name": "signature-api", "workflow": "module-tests.yaml", "artifactPrefix": "playwright-report-signature-" }
+          ]
+        }
+      ]
     }
   ]
 }

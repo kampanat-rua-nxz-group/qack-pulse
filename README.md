@@ -14,6 +14,7 @@ The page and the JSON hold counts, names, dates, and run links only. They never 
 
 - Node 24 or newer (runs the TypeScript files directly)
 - [`gh`](https://cli.github.com), logged in with read access to every configured repo
+- `unzip` (included with macOS and GitHub's Ubuntu runners)
 - No npm packages to install
 
 ## Usage
