@@ -30,6 +30,9 @@ Read this first. The design spec and the implementation plan live in the Obsidia
 │   ├── rollup.ts           sum modules into repos and repos into products
 │   ├── trend.ts            turn history.jsonl into 14-day pass rate series and a delta
 │   ├── spark.ts            draw a series as an inline SVG sparkline
+│   ├── kaew.ts             Kaew design tokens, glass, and the embedded font
+│   ├── liquid.ts           Liquid Glass layer: backdrop light, glass bars, translucent cards
+│   ├── style.ts            page styles, built on the Kaew tokens
 │   ├── render.ts           turn the rolled-up data into HTML
 │   ├── history-page.ts     build out/history.html, a month calendar per workflow job
 │   └── cli.ts              wire the parts, write the files, open the browser
