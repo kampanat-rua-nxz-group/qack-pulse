@@ -26,7 +26,7 @@ export const LIQUID = `${BACKDROP}
 /* The material sits on ::before, so a tooltip inside the bar can blur the page itself. */
 header { isolation: isolate; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: ${FLOAT}; }
 header::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--glass) var(--bar), transparent); -webkit-backdrop-filter: blur(8px) saturate(1.6); backdrop-filter: blur(8px) saturate(1.6); }
-.tip-text, .theme-menu fieldset { background: color-mix(in srgb, var(--glass) 80%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: ${FLOAT}; }
+.tip-text { background: color-mix(in srgb, var(--glass) 80%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: ${FLOAT}; }
 .tip-button { background: ${ink(14)}; }
 
 .card, .attention, .trend-card, .month { background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: ${CARD}; }
@@ -60,6 +60,6 @@ tr.module:hover { --row-bg: ${ink(7)}; }
 .day.ran { background: color-mix(in oklch, var(--health) 36%, transparent); }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  header::before, .tip-text, .theme-menu fieldset, .card, .attention, .trend-card, .month, .picker a { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  header::before, .tip-text, .card, .attention, .trend-card, .month, .picker a { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 `;

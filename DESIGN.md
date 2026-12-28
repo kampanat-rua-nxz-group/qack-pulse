@@ -72,7 +72,7 @@ Tokens live in `src/kaew.ts`. `src/style.ts` maps them to the names its rules us
 
 Status counters use `passed`, `fail`, `flaky`, and `skip` on their matching `-soft` fills. A zero counter becomes quiet and drops its icon. Kaew's `pass` color is named `passed` here because `--pass` holds each row's pass rate.
 
-**The Theme Rule.** Every color has a light and a dark value, set by `data-theme` on `<html>`. Auto follows the system; the picker in the top bar overrides it. The front matter lists the dark values.
+**The Theme Rule.** Every color has a light and a dark value, set by `data-theme` on `<html>`. The page follows the system until the switch in the top bar is flipped; flipping back to the system's theme follows it again. A flip grows from the switch in two beats. The front matter lists the dark values.
 
 ## Typography
 

@@ -2,7 +2,7 @@ import type { NoDataReason, RunFailedDetail } from './collect.ts';
 import type { Dashboard, ModuleRow, Summary } from './rollup.ts';
 import { historyId } from './history-page.ts';
 import { ICONS, LOGO } from './icons.ts';
-import { PAGE_THEME_MENU, PAGE_THEME_SCRIPT } from './page-theme.ts';
+import { PAGE_THEME_SWITCH, PAGE_THEME_SCRIPT } from './page-theme.ts';
 import type { Counts } from './stats.ts';
 import { STYLE } from './style.ts';
 import { tip } from './tip.ts';
@@ -209,7 +209,7 @@ ${LOGO}
 </div>
 <div class="bar-end">
 <p class="generated tip-host tip-end">Generated ${formatDate(dashboard.generatedAt)} UTC+7${tip('tip-generated', 'About generation time', 'Ages and stale status are as of generation.')}</p>
-${PAGE_THEME_MENU}
+${PAGE_THEME_SWITCH}
 </div>
 </header>
 ${counters(dashboard.products)}

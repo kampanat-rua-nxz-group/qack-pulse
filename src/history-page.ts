@@ -1,6 +1,6 @@
 import { rates } from './health.ts';
 import type { HistoryLine } from './history.ts';
-import { PAGE_THEME_MENU, PAGE_THEME_SCRIPT } from './page-theme.ts';
+import { PAGE_THEME_SWITCH, PAGE_THEME_SCRIPT } from './page-theme.ts';
 import { escapeHtml, safeUrl } from './render.ts';
 import type { Dashboard } from './rollup.ts';
 import { STYLE } from './style.ts';
@@ -148,7 +148,7 @@ ${PAGE_THEME_SCRIPT}
 </div>
 <div class="bar-end">
 <p class="generated"><a href="dashboard.html">Back to dashboard</a></p>
-${PAGE_THEME_MENU}
+${PAGE_THEME_SWITCH}
 </div>
 </header>
 <nav class="picker" aria-label="Workflow jobs">${picker.join('')}</nav>
