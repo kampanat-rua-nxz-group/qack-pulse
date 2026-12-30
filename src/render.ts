@@ -1,7 +1,7 @@
 import type { NoDataReason, RunFailedDetail } from './collect.ts';
 import type { Dashboard, ModuleRow, Summary } from './rollup.ts';
 import { historyId } from './history-page.ts';
-import { ICONS, LOGO } from './icons.ts';
+import { FAVICON, ICONS, LOGO } from './icons.ts';
 import { PAGE_THEME_SWITCH, PAGE_THEME_SCRIPT } from './page-theme.ts';
 import type { Counts } from './stats.ts';
 import { STYLE } from './style.ts';
@@ -195,6 +195,7 @@ export function render(dashboard: Dashboard, roseAtPassRate: number, trend: Dash
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>qack-pulse</title>
+${FAVICON}
 ${PAGE_THEME_SCRIPT}
 <style>${STYLE}${foldRules(dashboard.products, firstRepo)}</style>
 </head>

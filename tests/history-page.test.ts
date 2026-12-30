@@ -208,5 +208,12 @@ test('escapes names that come from the config', () => {
 
 test('is one self-contained file with only the theme script and no outside resources', () => {
   assert.equal(page().split(PAGE_THEME_SCRIPT).length, 2);
-  assert.doesNotMatch(page().replace(PAGE_THEME_SCRIPT, ''), /<script|<link|src=|@import|url\((?!"data:)/);
+  assert.doesNotMatch(page().replace(PAGE_THEME_SCRIPT, ''), /<script|<link(?! rel="icon" type="image\/svg\+xml" href="data:)|src=|@import|url\((?!"data:)/);
+});
+
+test('embeds the app icon for the browser tab', () => {
+  const html = page();
+  const link = html.match(/<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)">/);
+  assert.ok(link, 'no embedded icon');
+  assert.match(Buffer.from(link[1], 'base64').toString('utf8'), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 32 32"/);
 });

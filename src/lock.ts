@@ -1,7 +1,7 @@
 import { createCipheriv, pbkdf2Sync, randomBytes } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { LOGO } from './icons.ts';
+import { FAVICON, LOGO } from './icons.ts';
 import { KAEW } from './kaew.ts';
 import { BACKDROP } from './liquid.ts';
 import { PAGE_THEME_SCRIPT } from './page-theme.ts';
@@ -125,6 +125,7 @@ export function lockPage(html: string, passcode: string, iterations: number = DE
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>qack-pulse</title>
+${FAVICON}
 ${PAGE_THEME_SCRIPT}
 <style>${PAGE_STYLE}</style>
 </head>

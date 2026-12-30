@@ -1,5 +1,6 @@
 import { rates } from './health.ts';
 import type { HistoryLine } from './history.ts';
+import { FAVICON } from './icons.ts';
 import { PAGE_THEME_SWITCH, PAGE_THEME_SCRIPT } from './page-theme.ts';
 import { escapeHtml, safeUrl } from './render.ts';
 import type { Dashboard } from './rollup.ts';
@@ -137,6 +138,7 @@ export function renderHistory(dashboard: Dashboard, history: HistoryLine[], now:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>qack-pulse history</title>
+${FAVICON}
 ${PAGE_THEME_SCRIPT}
 <style>${STYLE}${historyStyle(count)}</style>
 </head>

@@ -188,3 +188,10 @@ test('lockFile reads one file and writes the locked page to another', async () =
   const out = readFileSync(join(dir, 'site', 'index.html'), 'utf8');
   assert.equal(await browserDecrypt()(payloadOf(out), PASSCODE), HTML);
 });
+
+test('embeds the app icon for the browser tab', () => {
+  const html = lockPage(HTML, PASSCODE, FAST);
+  const link = html.match(/<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)">/);
+  assert.ok(link, 'no embedded icon');
+  assert.match(Buffer.from(link[1], 'base64').toString('utf8'), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 32 32"/);
+});

@@ -142,7 +142,7 @@ test('drops a run link that is not a GitHub https address', () => {
 test('is one self-contained file with only the theme script and no outside resources', () => {
   const html = render(dashboard(), 0.8);
   assert.equal(html.split(PAGE_THEME_SCRIPT).length, 2);
-  assert.doesNotMatch(html.replace(PAGE_THEME_SCRIPT, ''), /<script|<link|src=|@import|url\((?!"data:)/);
+  assert.doesNotMatch(html.replace(PAGE_THEME_SCRIPT, ''), /<script|<link(?! rel="icon" type="image\/svg\+xml" href="data:)|src=|@import|url\((?!"data:)/);
 });
 
 const runFailedModule = {
@@ -386,4 +386,11 @@ test('exposes row names as headers and the complete daily trend as text', () => 
   assert.match(html, /2026-10-01: 90.0%/);
   assert.match(html, /2026-10-02: No rate/);
   assert.match(html, /2026-10-03: 80.0%/);
+});
+
+test('embeds the app icon for the browser tab', () => {
+  const html = render(dashboard(), 0.8);
+  const link = html.match(/<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)">/);
+  assert.ok(link, 'no embedded icon');
+  assert.match(Buffer.from(link[1], 'base64').toString('utf8'), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 32 32"/);
 });
